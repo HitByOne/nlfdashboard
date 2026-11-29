@@ -848,6 +848,14 @@
   .dr-soft{font-size:10px;font-family:var(--mono);text-transform:uppercase;color:var(--gold);margin-left:4px;} .dr-hard{font-size:10px;font-family:var(--mono);text-transform:uppercase;color:var(--mint);margin-left:4px;}
   .dr-t{font-size:13px;color:var(--chalk-dim);margin-top:4px;} .dr-next{font-size:12px;margin-top:6px;font-family:var(--mono);color:var(--chalk);} .dr-next b{color:var(--mint);}
   @media(max-width:520px){.dr-list{grid-template-columns:1fr;}}
+  .pb-list{display:flex;flex-direction:column;gap:10px;}
+  .pb-row{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--panel-border);border-radius:12px;padding:10px 12px;background:var(--panel);}
+  .pb-score{min-width:56px;text-align:center;} .pb-score b{display:block;font-size:30px;line-height:1;color:var(--mint);} .pb-score small{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--chalk-dim);}
+  .pb-main{flex:1;min-width:0;} .pb-dim{color:var(--chalk-dim);font-size:12px;font-family:var(--mono);margin-left:4px;}
+  .pb-pick{margin-top:3px;font-weight:700;} .pb-kind{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:1px 7px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);margin-right:6px;} .pb-kind.td{border-color:var(--mint);color:var(--mint);}
+  .pb-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;} .pb-c{font-size:11px;font-family:var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--panel-border);color:var(--chalk-dim);cursor:help;}
+  .pb-c.pass{border-color:var(--mint);color:var(--mint);} .pb-c.fail{border-color:var(--red);color:var(--red);} .pb-c.warn{border-color:var(--gold);color:var(--gold);}
+  .pb-why{font-size:12px;color:var(--chalk-dim);margin-top:5px;} .pb-add{align-self:center;white-space:nowrap;}
   .sc-g:hover{color:var(--chalk);} .sc-g.on{background:var(--gold);color:#0B0F19;border-color:var(--gold);font-weight:700;}
   .sc-jump:hover{background:rgba(255,255,255,0.07) !important;}
   @media (max-width:900px){ .sc-grid{grid-template-columns:1fr;} }
@@ -9320,7 +9328,7 @@ const NAV_LAYOUTS = {
 };
 const TN_MORE = [['teamsg', 'Teams'], ['mineg', 'My Picks']];
 const TAB_GROUPS = {
-  propsg:   [['picks', 'Best Picks'], ['anytimetd', 'Anytime TD'], ['propprices', 'Prop Prices'], ['booklines', 'Book Lines'], ['predictions', 'Predictions']],
+  propsg:   [['pickboard', 'Pick Board'], ['picks', 'Best Picks'], ['anytimetd', 'Anytime TD'], ['propprices', 'Prop Prices'], ['booklines', 'Book Lines'], ['predictions', 'Predictions']],
   gamesg:   [['board', 'Game Board'], ['slate', 'Slate Summary'], ['plan', 'Game Plan'], ['poster', 'Matchup Poster'], ['live', 'Live Matchups'], ['week2', 'Games This Week']],
   defg:     [['scout', 'Defense Report'], ['defense', 'Defense vs Position'], ['matchup', 'Matchup Explorer'], ['field', 'Defense Field'], ['film', 'Film Room'], ['lines', 'Line Play']],
   playersg: [['players', 'Game Logs'], ['streaks', 'Streaks'], ['milestones', 'Milestone Watch'], ['injuries', 'Injury Report']],
@@ -10234,6 +10242,115 @@ function drMount(){
   });
   draw();
 }
+// ---- Pick Board: one page that runs every candidate through the same checklist, so the picks sort themselves ----
+// Candidates: each game's safest yardage picks (Best Picks) and likeliest touchdown scorers (Anytime TD model). Each one gets up to six checks
+// (player, defense, value, soft spot, trend, health, price). A check is green (pass), amber (so-so), red (against) or grey (no data, not counted).
+const pbState = {type: 'ALL', day: '', min: 0, more: false};
+function pbPct(v){ return Math.round(v * 100) + '%'; }
+function pbTrend(def, ruleId){
+  const r = drStreaks().find(s => s.def === def && s.rule.id === ruleId);
+  if(!r || r.n < 5) return {state: 'na', text: 'not enough games to judge the trend'};
+  const d = r.rate - r.league, adj = r.rate - r.expected;
+  const state = d >= 0.10 && adj >= 0 ? 'pass' : d <= -0.10 ? 'fail' : 'warn';
+  return {state, text: `${teamName(def)} allow it in ${r.hits} of ${r.n} games (${pbPct(r.rate)}, league ${pbPct(r.league)}${adj >= 0 ? ', and more than the offenses they faced usually do' : ', but they faced offenses that do it often'})`};
+}
+function pbHealth(player, team){
+  const row = (DATA.injuries || []).find(r => r.Player === player && r.Team === team);
+  if(!row) return {state: 'pass', text: 'no injury report entry'};
+  const s = row.Status || '';
+  return {state: /out|doubtful|injured reserve/i.test(s) ? 'fail' : 'warn', text: `${s}${row.Injury ? ' (' + row.Injury + ')' : ''}: check before kickoff`};
+}
+function pbYardChecks(p){
+  const checks = [];
+  const pr = p.pt ? p.ph / p.pt : 0, dr = p.dt ? p.dh / p.dt : 0;
+  checks.push({k: 'Player', state: pr >= 0.75 ? 'pass' : 'warn', text: `cleared ${p.floor}+ in ${p.ph} of ${p.pt} games`});
+  checks.push({k: 'Defense', state: dr >= 0.7 ? 'pass' : 'warn', text: `starters cleared it ${p.dh} of ${p.dt} games against ${p.opponent}`});
+  const fr = p.pj.proj ? p.floor / p.pj.proj : 1;
+  checks.push({k: 'Value', state: fr >= 0.75 ? 'pass' : fr >= 0.55 ? 'warn' : 'fail', text: `the floor is ${Math.round(fr * 100)}% of his ${fmt(p.pj.proj, 0)} projection${fr < 0.75 ? ': an easy number, so the price will be short' : ': a meaningful number'}`});
+  const ratio = p.league ? p.allowed / p.league : 1;
+  checks.push({k: 'Soft spot', state: ratio >= 1.05 ? 'pass' : ratio <= 0.95 ? 'fail' : 'warn', text: `${p.opponent} give this spot ${fmt(p.allowed, 0)} a game, league ${fmt(p.league, 0)}`});
+  const rule = {'Rush Yards': 'rb_75', 'Pass Yards': 'qb_250'}[p.stat] || (p.stat === 'Receiving Yards' ? (/TE/.test(p.slot || p.position) ? 'te_50' : 'wr_100') : null);
+  checks.push(Object.assign({k: 'Trend'}, rule ? pbTrend(p.opponent, rule) : {state: 'na', text: 'no trend rule for this stat'}));
+  checks.push(Object.assign({k: 'Health'}, pbHealth(p.player, p.team)));
+  const L = bpLine(p, p.week);
+  if(L.book && L.line){
+    const proj = p.pj.proj, st = proj >= L.line * 1.05 ? 'pass' : proj < L.line * 0.97 ? 'fail' : 'warn';
+    checks.push({k: 'Price', state: st, text: `book line ${L.line}${L.over ? ' at ' + propAmerican(L.over.dec) : ''}; projection ${fmt(proj, 0)}`});
+  } else checks.push({k: 'Price', state: 'na', text: 'no book line yet'});
+  return checks;
+}
+function pbTdChecks(r){
+  const checks = [];
+  checks.push({k: 'Player', state: r.prob >= 0.45 ? 'pass' : r.prob >= 0.33 ? 'warn' : 'fail', text: `model chance ${pbPct(r.prob)}`});
+  checks.push({k: 'Defense', state: r.g >= 4 && r.tdg / r.g >= 0.5 ? 'pass' : r.g >= 4 && r.tdg / r.g < 0.3 ? 'fail' : 'warn', text: `scored in ${r.tdg} of ${r.g} games (${r.tds} TD)`});
+  const f = r.position === 'RB' ? r.fr.f : r.fc.f;
+  checks.push({k: 'Soft spot', state: f >= 1.05 ? 'pass' : f <= 0.95 ? 'fail' : 'warn', text: `${teamName(r.opponent)} allow ${r.position === 'RB' ? 'rushing' : 'receiving'} TDs at ${Math.round(f * 100)}% of the league rate`});
+  const rule = {RB: 'rb_td', WR: 'wr_td', TE: 'te_td'}[r.position];
+  checks.push(Object.assign({k: 'Trend'}, rule ? pbTrend(r.opponent, rule) : {state: 'na', text: 'no trend rule for this position'}));
+  checks.push(r.hurt ? {k: 'Health', state: 'warn', text: r.hurt + ': check before kickoff'} : Object.assign({k: 'Health'}, pbHealth(r.player, r.team)));
+  const bp = tdBookPrice(r.player);
+  if(bp){ const ev = r.prob * bp.dec - 1; checks.push({k: 'Price', state: ev >= 0.05 ? 'pass' : ev <= -0.1 ? 'fail' : 'warn', text: `${propAmerican(bp.dec)} ${PROP_BOOK_SHORT[bp.book] || bp.book}; expected value ${ev >= 0 ? '+' : ''}${Math.round(ev * 100)}%`}); }
+  else checks.push({k: 'Price', state: 'na', text: 'no anytime price yet'});
+  return checks;
+}
+function pbCandidates(){
+  const week = bpCurWeek(), out = [];
+  scGames().filter(g => !pbState.day || (g.win.day || '') === pbState.day).forEach(g => {
+    const game = `${g.away} @ ${g.home}`;
+    const yards = [...bpPicksForGame(g.away, g.home, true, bpSpreadFor(g.away, g.spread)).picks, ...bpPicksForGame(g.home, g.away, true, bpSpreadFor(g.home, g.spread)).picks]
+      .filter(p => !isPlayerOut(p.player));
+    const val = p => p.score * Math.min(1, p.floor / Math.max(1, p.pj.proj));
+    const seen = new Set();
+    yards.sort((a, b) => val(b) - val(a)).forEach(p => { if(seen.size < 3 && !seen.has(p.player)){ seen.add(p.player); out.push({kind: 'yds', game, g, p, player: p.player, team: p.team, opp: p.opponent, pos: p.slot || p.position, pick: `${p.floor}+ ${BP_STAT_SHORT[p.stat] || p.stat}`, checks: pbYardChecks(p), base: val(p)}); } });
+    [...tdPlayerRows(g.away, g.home, g.spread, g.ou), ...tdPlayerRows(g.home, g.away, g.spread, g.ou)].sort((a, b) => b.prob - a.prob).slice(0, 3).filter(r => r.prob >= 0.3)
+      .forEach(r => out.push({kind: 'td', game, g, r, player: r.player, team: r.team, opp: r.opponent, pos: r.position, pick: `Anytime TD ${pbPct(r.prob)}`, checks: pbTdChecks(r), base: r.prob}));
+  });
+  out.forEach(c => { const live = c.checks.filter(x => x.state !== 'na'); c.n = live.length; c.pass = live.filter(x => x.state === 'pass').length; c.fail = live.filter(x => x.state === 'fail').length; c.rank = c.pass - 2 * c.fail + c.base / 10; });
+  return out.sort((a, b) => b.rank - a.rank);
+}
+function pbRowHtml(c){
+  const week = bpCurWeek();
+  const stat = c.kind === 'td' ? 'Any TD' : c.p.stat, thr = c.kind === 'td' ? 1 : c.p.floor;
+  const saved = isPickSaved({source: 'Pick Board', player: c.player, stat, week, threshold: thr});
+  const chips = c.checks.map(x => `<span class="pb-c ${x.state}" title="${frEsc(x.k)}: ${frEsc(x.text)}">${x.state === 'pass' ? '&#10003;' : x.state === 'fail' ? '&#10007;' : x.state === 'warn' ? '~' : '&ndash;'} ${x.k}</span>`).join('');
+  const why = c.checks.filter(x => x.state === 'pass' && ['Soft spot', 'Trend', 'Price'].includes(x.k)).map(x => x.text)[0] || c.checks.find(x => x.state === 'pass') && c.checks.find(x => x.state === 'pass').text || '';
+  const flags = c.checks.filter(x => x.state === 'fail' || (x.state === 'warn' && ['Health', 'Price'].includes(x.k))).map(x => `<span style="color:${x.state === 'fail' ? 'var(--red)' : 'var(--gold)'}">${x.k}: ${x.text}</span>`).join(' &middot; ');
+  return `<div class="pb-row"><div class="pb-score"><b>${c.pass}</b><small>of ${c.n}</small></div>
+    <div class="pb-main"><div class="pb-top"><b>${c.player}</b> <span class="pb-dim">${c.team} ${c.pos} &middot; ${c.game}</span></div>
+      <div class="pb-pick"><span class="pb-kind ${c.kind}">${c.kind === 'td' ? 'TD' : 'YARDS'}</span> ${c.pick}</div>
+      <div class="pb-chips">${chips}</div>
+      ${why ? `<div class="pb-why">${why}</div>` : ''}${flags ? `<div class="pb-why">${flags}</div>` : ''}</div>
+    <button class="save-pick-btn pb-add" ${saved ? 'disabled' : ''} data-player="${frEsc(c.player)}" data-position="${frEsc(c.pos)}" data-team="${c.team}" data-opp="${c.opp}" data-stat="${stat}" data-thr="${thr}" data-week="${week}" data-summary="${frEsc(c.pick + ' vs ' + c.opp)}">${saved ? '&#10003;' : '+ Add'}</button></div>`;
+}
+function renderPickBoard(){
+  return `<div class="panel"><div class="panel-title">Pick Board</div>
+    <div class="panel-note">Every candidate for the slate, run through the same checks, best first. <b>Player</b>: how often he has hit it. <b>Defense</b>: how often this defense has allowed it. <b>Value</b> (yardage only): how close the floor is to his projection, because an easy floor pays little. <b>Soft spot</b>: how this defense treats the spot compared with the league. <b>Trend</b>: how often it allows this result, adjusted for the offenses it faced. <b>Health</b>: the injury report. <b>Price</b>: whether the book's number is worth it. Green passes, amber is so-so, red is against, and grey means there is no data (it is not counted, so prices being down does not hurt a pick). Hover a check for the detail. This ranks picks; it does not make the call for you. Check inactives before kickoff.</div>
+    <div class="controls"><div class="pill-group" id="pb-day"></div><div class="pill-group" id="pb-type"></div><div class="pill-group" id="pb-min"></div></div></div><div id="pb-list" class="pb-list"></div>`;
+}
+function pbDraw(){
+  const games = scGames(), days = [...new Set(games.map(g => g.win.day || ''))].filter(Boolean);
+  if(pbState.day === '' || !days.includes(pbState.day)){ const now = Date.now() - 5 * 3600 * 1000, nx = games.find(g => new Date(g.date).getTime() > now); pbState.day = nx ? nx.win.day : (days[0] || ''); }
+  $('#pb-day').innerHTML = days.map(d => `<span class="pill ${d === pbState.day ? 'active' : ''}" data-d="${d}">${d}</span>`).join('');
+  $('#pb-type').innerHTML = [['ALL', 'TD + Yards'], ['td', 'TDs'], ['yds', 'Yards']].map(([v, l]) => `<span class="pill ${pbState.type === v ? 'active' : ''}" data-t="${v}">${l}</span>`).join('');
+  $('#pb-min').innerHTML = [[0, 'All'], [4, '4+ checks passed']].map(([v, l]) => `<span class="pill ${pbState.min === v ? 'active' : ''}" data-m="${v}">${l}</span>`).join('');
+  let list = pbCandidates().filter(c => pbState.type === 'ALL' || c.kind === pbState.type).filter(c => c.pass >= pbState.min);
+  const shown = pbState.more ? list : list.slice(0, 15);
+  $('#pb-list').innerHTML = shown.length ? shown.map(pbRowHtml).join('') + (list.length > 15 ? `<div style="text-align:center;"><span class="pill" id="pb-more">${pbState.more ? 'Show fewer' : 'Show all ' + list.length}</span></div>` : '') : '<div class="panel"><div class="empty">Nothing matches. Try All.</div></div>';
+}
+function mountPickBoard(){
+  const root = $('#pb-list').parentElement;
+  root.addEventListener('click', e => {
+    const d = e.target.closest('#pb-day .pill'); if(d){ pbState.day = d.dataset.d; pbDraw(); return; }
+    const t = e.target.closest('#pb-type .pill'); if(t){ pbState.type = t.dataset.t; pbDraw(); return; }
+    const m = e.target.closest('#pb-min .pill'); if(m){ pbState.min = parseInt(m.dataset.m, 10); pbDraw(); return; }
+    if(e.target.closest('#pb-more')){ pbState.more = !pbState.more; pbDraw(); return; }
+    const b = e.target.closest('.pb-add'); if(b && !b.disabled){
+      addToMyPicks({source: 'Pick Board', player: b.dataset.player, position: b.dataset.position, team: b.dataset.team, opponent: b.dataset.opp, stat: b.dataset.stat, week: b.dataset.week, threshold: parseFloat(b.dataset.thr), summary: b.dataset.summary});
+      b.disabled = true; b.innerHTML = '&#10003;';
+    }
+  });
+  pbDraw();
+}
 function scSlateAngles(games){
   const items = [];
   games.forEach(g => [[g.away, g.home], [g.home, g.away]].forEach(([off, def]) => scSpots(def).soft.forEach(s => items.push({off, def, s, g}))));
@@ -10676,6 +10793,7 @@ const renderers = {
   plan: {render: renderPlan, mount: mountScout},
   poster: {render: renderPoster, mount: mountPoster},
   slate: {render: renderSlate, mount: mountSlate},
+  pickboard: {render: renderPickBoard, mount: mountPickBoard},
   tonight: {render: renderTonight, mount: mountTonight},
   board: {render: renderBoard, mount: mountBoard},
   home: {render: renderHome, mount: mountHome},
