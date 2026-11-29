@@ -843,8 +843,9 @@
   .dl-take{margin-top:8px;border:1px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:13px;} .dl-take span{font-style:italic;font-weight:800;color:var(--gold);margin-right:6px;}
   .dr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px;margin-top:10px;}
   .dr-item{display:flex;gap:12px;border:1px solid var(--panel-border);border-radius:12px;padding:10px 12px;background:var(--panel);} .dr-item.hot{border-color:var(--gold);}
-  .dr-big{min-width:64px;text-align:center;font-weight:900;font-size:34px;line-height:1;color:var(--mint);} .dr-item.hot .dr-big{color:var(--gold);} .dr-big small{display:block;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--chalk-dim);margin-top:4px;}
+  .dr-big{min-width:78px;text-align:center;font-weight:900;font-size:30px;line-height:1;color:var(--mint);} .dr-item.hot .dr-big{color:var(--gold);} .dr-big small{display:block;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--chalk-dim);margin-top:4px;}
   .dr-h{font-size:15px;} .dr-tag{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap;}
+  .dr-soft{font-size:10px;font-family:var(--mono);text-transform:uppercase;color:var(--gold);margin-left:4px;} .dr-hard{font-size:10px;font-family:var(--mono);text-transform:uppercase;color:var(--mint);margin-left:4px;}
   .dr-t{font-size:13px;color:var(--chalk-dim);margin-top:4px;} .dr-next{font-size:12px;margin-top:6px;font-family:var(--mono);color:var(--chalk);} .dr-next b{color:var(--mint);}
   @media(max-width:520px){.dr-list{grid-template-columns:1fr;}}
   .sc-g:hover{color:var(--chalk);} .sc-g.on{background:var(--gold);color:#0B0F19;border-color:var(--gold);font-weight:700;}
@@ -10104,16 +10105,16 @@ function dlStripHtml(team){
 // against a few simple rules. A streak is the number of most recent games, in a row, where the rule was true.
 const DR_RULES = [
   {id: 'rb_td',  pos: 'RB', short: 'lead back TD',     text: 'the starting running back scored a touchdown', test: g => g.rb && g.rb.td >= 1},
-  {id: 'rb_td2', pos: 'RB', short: 'lead back 2+ TD',  text: 'the starting running back scored 2 or more touchdowns', test: g => g.rb && g.rb.td >= 2},
+  {id: 'rb_td2', type: 'td', pos: 'RB', short: 'lead back 2+ TD',  text: 'the starting running back scored 2 or more touchdowns', test: g => g.rb && g.rb.td >= 2},
   {id: 'rb_75',  pos: 'RB', short: 'lead back 75+ rush', text: 'the starting running back ran for 75+ yards', test: g => g.rb && g.rb.rush >= 75},
-  {id: 'rb_ypc', pos: 'RB', short: 'run game 4.8+ YPC', text: 'the running backs averaged 4.8+ yards a carry', test: g => g.rbAtt >= 12 && g.rbYds / g.rbAtt >= 4.8},
+  {id: 'rb_ypc', type: 'yds', pos: 'RB', short: 'run game 4.8+ YPC', text: 'the running backs averaged 4.8+ yards a carry', test: g => g.rbAtt >= 12 && g.rbYds / g.rbAtt >= 4.8},
   {id: 'wr_td',  pos: 'WR', short: 'WR TD',            text: 'a wide receiver caught a touchdown', test: g => g.wrTd >= 1},
-  {id: 'wr1_td', pos: 'WR', short: 'WR1 TD',           text: 'the top wide receiver scored a touchdown', test: g => g.wr && g.wr.td >= 1},
-  {id: 'wr_100', pos: 'WR', short: 'WR 100+ yards',    text: 'a wide receiver went over 100 yards', test: g => g.wrMax >= 100},
+  {id: 'wr1_td', type: 'td', pos: 'WR', short: 'WR1 TD',           text: 'the top wide receiver scored a touchdown', test: g => g.wr && g.wr.td >= 1},
+  {id: 'wr_100', type: 'yds', pos: 'WR', short: 'WR 100+ yards',    text: 'a wide receiver went over 100 yards', test: g => g.wrMax >= 100},
   {id: 'te_td',  pos: 'TE', short: 'TE TD',            text: 'the starting tight end scored a touchdown', test: g => g.te && g.te.td >= 1},
   {id: 'te_50',  pos: 'TE', short: 'TE 50+ yards',     text: 'the starting tight end had 50+ yards', test: g => g.te && g.te.rec >= 50},
-  {id: 'qb_250', pos: 'QB', short: 'QB 250+ pass',     text: 'the quarterback threw for 250+ yards', test: g => g.qb && g.qb.pass >= 250},
-  {id: 'qb_2td', pos: 'QB', short: 'QB 2+ pass TD',    text: 'the quarterback threw 2 or more touchdowns', test: g => g.qb && g.qb.ptd >= 2},
+  {id: 'qb_250', type: 'yds', pos: 'QB', short: 'QB 250+ pass',     text: 'the quarterback threw for 250+ yards', test: g => g.qb && g.qb.pass >= 250},
+  {id: 'qb_2td', type: 'td', pos: 'QB', short: 'QB 2+ pass TD',    text: 'the quarterback threw 2 or more touchdowns', test: g => g.qb && g.qb.ptd >= 2},
 ];
 function drGames(){
   if(drGames._src === DATA.playerGame) return drGames._v;
@@ -10142,19 +10143,28 @@ function drWho(rule, g){
   if(rule.id === 'wr_td' || rule.id === 'wr_100'){ const r = (DATA.playerGame || []).filter(x => x.Opponent === g.def && num(x.Week) === g.week && x.Position === 'WR').sort((a, b) => num(b['Receiving Yards']) - num(a['Receiving Yards']))[0]; return r ? r.Player : ''; }
   return g.off;
 }
+// Per defense and rule: how often it was true over the season (the rate), how often the league sees it, and how often the offenses
+// this defense actually faced do it in their other games (so a defense that only met weak offenses is not over-credited).
 function drStreaks(){
   const G = drGames(), res = [];
+  const byOff = {};
+  Object.values(G).forEach(l => l.forEach(g => (byOff[g.off] = byOff[g.off] || []).push(g)));
+  const league = {};
+  DR_RULES.forEach(rule => { let h = 0, n = 0; Object.values(G).forEach(l => l.forEach(g => { n++; if(rule.test(g)) h++; })); league[rule.id] = n ? h / n : 0; });
   Object.keys(G).forEach(def => {
     const gs = G[def];
     DR_RULES.forEach(rule => {
+      const hitsAll = gs.filter(g => rule.test(g)).length, n = gs.length; if(n < 4) return;
       let streak = 0;
       for(let i = gs.length - 1; i >= 0; i--){ if(rule.test(gs[i])) streak++; else break; }
       const last4 = gs.slice(-4), hits4 = last4.filter(g => rule.test(g)).length;
-      const n = last4.length;
-      if(streak >= 2 || (hits4 >= 3 && n >= 4)){
-        const used = streak >= 2 ? gs.slice(-streak) : last4.filter(g => rule.test(g));
-        res.push({def, rule, streak, hits4, n, names: [...new Set(used.map(g => drWho(rule, g)).filter(Boolean))], games: used, total: gs.length, seasonHits: gs.filter(g => rule.test(g)).length});
-      }
+      // what the offenses faced usually do (leave this game out of their own rate)
+      let exp = 0, cnt = 0;
+      gs.forEach(g => { const og = (byOff[g.off] || []).filter(x => x !== g); if(og.length){ exp += og.filter(x => rule.test(x)).length / og.length; cnt++; } });
+      const expected = cnt ? exp / cnt : league[rule.id], rate = hitsAll / n;
+      const used = streak >= 2 ? gs.slice(-streak) : gs.filter(g => rule.test(g)).slice(-3);
+      res.push({def, rule, n, hits: hitsAll, rate, league: league[rule.id], expected, edge: rate - expected, streak, hits4, last4n: last4.length,
+        names: [...new Set(used.map(g => drWho(rule, g)).filter(Boolean))]});
     });
   });
   return res;
@@ -10177,39 +10187,48 @@ function drNextOpp(def){
   const g = scGames().find(x => x.away === def || x.home === def);
   return g ? {opp: g.away === def ? g.home : g.away, where: g.away === def ? 'at' : 'vs', day: g.win && g.win.day || ''} : null;
 }
-const drState = {pos: 'ALL', slate: true, more: false};
+const drState = {pos: 'ALL', type: 'ALL', sort: 'rate', slate: true, more: false};
+function drOffRate(team, rule){
+  const l = Object.values(drGames()).flat().filter(g => g.off === team); if(!l.length) return null;
+  return {rate: l.filter(g => rule.test(g)).length / l.length, n: l.length};
+}
 function drItemHtml(s){
   const nx = drNextOpp(s.def);
   const lead = nx ? drLead(nx.opp, s.rule.pos) : null;
-  const big = s.streak >= 2 ? `${s.streak}<small>straight</small>` : `${s.hits4}<small>of last ${s.n}</small>`;
-  const who = s.names.length ? ` (${s.names.slice(0, 4).join(', ')})` : '';
-  const phrase = s.streak >= 2 ? `have now allowed ${s.streak} games in a row in which ${s.rule.text}` : `have allowed it in ${s.hits4} of their last ${s.n} games: ${s.rule.text}`;
-  const warm = s.streak >= 4 || s.hits4 === 4;
-  return `<div class="dr-item ${warm ? 'hot' : ''}"><div class="dr-big">${big}</div>
-    <div class="dr-main"><div class="dr-h"><b>${teamName(s.def)}</b> <span class="dr-tag">${s.rule.short}</span></div>
-      <div class="dr-t">${teamName(s.def)} ${phrase}${who}. This season: ${s.seasonHits} of ${s.total} games.</div>
-      ${nx ? `<div class="dr-next">Next: ${nx.where} ${teamName(nx.opp)}${nx.day ? ' &middot; ' + nx.day : ''}${lead ? ` &middot; the man for the job: <b>${lead}</b>` : ''}</div>` : ''}</div></div>`;
+  const orate = nx ? drOffRate(nx.opp, s.rule) : null;
+  const pct = v => Math.round(v * 100) + '%';
+  const pts = Math.round(s.edge * 100);
+  const hot = s.rate - s.league >= 0.2 || s.streak >= 4;
+  const oppTag = s.expected < s.league - 0.04 ? '<span class="dr-soft" title="The offenses they faced usually do this less than the league average, so the number flatters them less than it looks.">faced weak offenses</span>' : s.expected > s.league + 0.04 ? '<span class="dr-hard" title="The offenses they faced usually do this more than the league average, so it is less surprising.">faced strong offenses</span>' : '';
+  return `<div class="dr-item ${hot ? 'hot' : ''}"><div class="dr-big">${pct(s.rate)}<small>${s.hits} of ${s.n} games</small></div>
+    <div class="dr-main"><div class="dr-h"><b>${teamName(s.def)}</b> <span class="dr-tag">${s.rule.short}</span> ${oppTag}</div>
+      <div class="dr-t">${s.rule.text.charAt(0).toUpperCase() + s.rule.text.slice(1)} in <b>${s.hits} of ${s.n}</b> games against them. League average ${pct(s.league)}. The offenses they faced usually do it ${pct(s.expected)}, so they allow it <b style="color:${pts >= 0 ? 'var(--mint)' : 'var(--red)'};">${pts >= 0 ? '+' : ''}${pts} percentage points</b> ${pts >= 0 ? 'above' : 'below'} that.${s.streak >= 2 ? ` Current run: <b>${s.streak} straight</b>` : ''}${s.names.length ? ` (${s.names.slice(0, 4).join(', ')})` : ''}.</div>
+      ${nx ? `<div class="dr-next">Next: ${nx.where} ${teamName(nx.opp)}${nx.day ? ' &middot; ' + nx.day : ''}${orate ? ` &middot; they do it in ${pct(orate.rate)} of their games` : ''}${lead ? `<br>The man for the job: <b>${lead}</b>` : ''}</div>` : ''}</div></div>`;
 }
 function drTrendsHtml(){
-  let list = drStreaks();
-  const slateTeams = new Set(); scGames().forEach(g => { slateTeams.add(g.away); slateTeams.add(g.home); });
-  const slateOn = drState.slate && slateTeams.size;
-  if(slateOn) list = list.filter(s => { const nx = drNextOpp(s.def); return !!nx; });
+  let list = drStreaks().filter(s => s.n >= 5 && (s.rate - s.league >= 0.10 || s.streak >= 3));
+  const slateOn = drState.slate && scGames().length;
+  if(slateOn) list = list.filter(s => !!drNextOpp(s.def));
   if(drState.pos !== 'ALL') list = list.filter(s => s.rule.pos === drState.pos);
-  list.sort((a, b) => (b.streak * 10 + b.hits4) - (a.streak * 10 + a.hits4) || b.seasonHits - a.seasonHits);
-  const pills = ['ALL', 'RB', 'WR', 'TE', 'QB'].map(p => `<span class="pill ${drState.pos === p ? 'active' : ''}" data-p="${p}">${p === 'ALL' ? 'All' : p}</span>`).join('');
+  if(drState.type !== 'ALL') list = list.filter(s => s.rule.type === drState.type);
+  const key = {rate: s => s.rate, edge: s => s.edge, streak: s => s.streak + s.hits4 / 10}[drState.sort];
+  list.sort((a, b) => key(b) - key(a) || b.rate - a.rate);
+  const pill = (grp, val, lab) => `<span class="pill ${drState[grp] === val ? 'active' : ''}" data-g="${grp}" data-v="${val}">${lab}</span>`;
   const shown = drState.more ? list : list.slice(0, 12);
-  const body = list.length ? shown.map(drItemHtml).join('') + (list.length > 12 ? `<div style="grid-column:1/-1;text-align:center;"><span class="pill" id="dr-more">${drState.more ? 'Show fewer' : 'Show all ' + list.length + ' streaks'}</span></div>` : '') : '<div class="empty">No streaks of 2 or more games match this filter.</div>';
+  const body = list.length ? shown.map(drItemHtml).join('') + (list.length > 12 ? `<div style="grid-column:1/-1;text-align:center;"><span class="pill" id="dr-more">${drState.more ? 'Show fewer' : 'Show all ' + list.length}</span></div>` : '') : '<div class="empty">Nothing clears the bar for this filter.</div>';
   return `<div class="panel"><div class="panel-title">What defenses keep giving up</div>
-    <div class="panel-note">Streaks over the most recent games: the lead back (most carries), lead receivers and tight end (most targets) and the quarterback on each opposing offense are checked against simple rules. A defense that has allowed the same thing 2, 3, 4 games running is a likely candidate to allow it again. Each card shows who is next on the schedule and the player most likely to cash it in.</div>
-    <div class="controls"><div class="pill-group" id="dr-pos">${pills}</div><div class="pill-group"><span class="pill ${drState.slate ? 'active' : ''}" id="dr-slate">This week's games only</span></div></div>
+    <div class="panel-note">How often each defense has allowed a given result, across the season (the big percentage). Each card compares it to the league average and to what the offenses that defense actually faced usually do in their other games, so a defense that only met weak offenses is flagged and a defense that held up against strong ones is not over-credited. The current streak is secondary. Shown when the rate is 10+ points above the league, or a run of 3+ games, with at least 5 games played. The lead back is the player with the most carries in the game, the lead receiver or tight end the most targets, the quarterback the most attempts.</div>
+    <div class="controls"><div class="pill-group">${['ALL', 'RB', 'WR', 'TE', 'QB'].map(p => pill('pos', p, p === 'ALL' ? 'All positions' : p)).join('')}</div>
+      <div class="pill-group">${pill('type', 'ALL', 'Yards + TDs')}${pill('type', 'td', 'Touchdowns')}${pill('type', 'yds', 'Yards')}</div>
+      <div class="pill-group">${pill('sort', 'rate', 'Highest %')}${pill('sort', 'edge', 'Biggest edge vs opponents')}${pill('sort', 'streak', 'Longest streak')}</div>
+      <div class="pill-group"><span class="pill ${drState.slate ? 'active' : ''}" id="dr-slate">This week's games only</span></div></div>
     <div class="dr-list">${body}</div></div>`;
 }
 function drMount(){
   const el = $('#dr-trends'); if(!el) return;
   const draw = () => { el.innerHTML = drTrendsHtml(); };
   el.addEventListener('click', e => {
-    const p = e.target.closest('#dr-pos .pill'); if(p){ drState.pos = p.dataset.p; draw(); return; }
+    const p = e.target.closest('.pill[data-g]'); if(p){ drState[p.dataset.g] = p.dataset.v; draw(); return; }
     if(e.target.closest('#dr-slate')){ drState.slate = !drState.slate; draw(); return; }
     if(e.target.closest('#dr-more')){ drState.more = !drState.more; draw(); }
   });
