@@ -838,8 +838,15 @@
   .dl-grid{display:grid;grid-template-columns:1fr;gap:12px;} .dl-grid.two{grid-template-columns:repeat(2,minmax(0,1fr));} @media(max-width:1000px){.dl-grid.two{grid-template-columns:1fr;}}
   .dl-card{border:1.5px solid var(--gold);border-radius:12px;padding:10px 12px;background:var(--panel);} .dl-h{font-weight:800;font-size:18px;margin-bottom:6px;} .dl-h small{font-weight:400;color:var(--chalk-dim);font-size:12px;margin-left:6px;}
   .dl-t th,.dl-t td{padding:5px 6px;} .dl-t thead th{background:var(--panel-border);} .dl-hi{background:rgba(40,160,150,.28);padding:2px 8px;border-radius:4px;} .dl-bye td{color:var(--chalk-dim);font-style:italic;}
+  .mu-h2h{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 6px;margin-left:6px;white-space:nowrap;}
   .dl-vs{margin-top:8px;font-size:13px;color:var(--chalk-dim);} .dl-vs span{font-weight:800;color:var(--gold);} .dl-vs b{color:var(--chalk);}
   .dl-take{margin-top:8px;border:1px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:13px;} .dl-take span{font-style:italic;font-weight:800;color:var(--gold);margin-right:6px;}
+  .dr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px;margin-top:10px;}
+  .dr-item{display:flex;gap:12px;border:1px solid var(--panel-border);border-radius:12px;padding:10px 12px;background:var(--panel);} .dr-item.hot{border-color:var(--gold);}
+  .dr-big{min-width:64px;text-align:center;font-weight:900;font-size:34px;line-height:1;color:var(--mint);} .dr-item.hot .dr-big{color:var(--gold);} .dr-big small{display:block;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--chalk-dim);margin-top:4px;}
+  .dr-h{font-size:15px;} .dr-tag{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap;}
+  .dr-t{font-size:13px;color:var(--chalk-dim);margin-top:4px;} .dr-next{font-size:12px;margin-top:6px;font-family:var(--mono);color:var(--chalk);} .dr-next b{color:var(--mint);}
+  @media(max-width:520px){.dr-list{grid-template-columns:1fr;}}
   .sc-g:hover{color:var(--chalk);} .sc-g.on{background:var(--gold);color:#0B0F19;border-color:var(--gold);font-weight:700;}
   .sc-jump:hover{background:rgba(255,255,255,0.07) !important;}
   @media (max-width:900px){ .sc-grid{grid-template-columns:1fr;} }
@@ -3882,16 +3889,14 @@ function mountMatchup(){
       const summary = `${singleGameStatLine(row)} in Wk ${row.Week} vs ${row.Opponent} (viewing ${off} vs ${def})`;
       return `<button class="save-pick-btn" ${saved?'disabled':''} data-player="${row.Player}" data-position="${row.Position}" data-team="${row.Team}" data-opponent="${row.Opponent}" data-week="${row.Week}" data-summary="${summary.replace(/"/g,'&quot;')}">${saved?'&#10003;':'+ Add'}</button>`;
     }};
-    const cols = [...MATCHUP_COLS.base, ...statCols, saveCol];
+    // When these two teams have already met, that game belongs in the played-against table too (it is the best evidence there is), tagged so it stands out.
+    const baseCols = MATCHUP_COLS.base.map(c => c.key === 'Player' ? {...c, render:(v,row)=> row._h2h ? `${v} <span class="mu-h2h" title="${off} already played ${def} this season">${off} played</span>` : v} : c);
+    const cols = [...baseCols, ...statCols, saveCol];
 
     const startersOnly = getStartersOnly();
     const keep = r => !startersOnly || isStarter(r);
     const offRows = matchupAugmentRows(DATA.playerGame.filter(r=>r.Team===off && r.Position===pos && keep(r)), pos);
-    // Exclude the offense's own team here -- the point of this table is to
-    // show OTHER teams' performances against the defense, for comparison.
-    // Without this, a team that already played this defense sees its own
-    // game mirrored back in both tables.
-    const defRows = matchupAugmentRows(DATA.playerGame.filter(r=>r.Opponent===def && r.Position===pos && r.Team!==off && keep(r)), pos);
+    const defRows = matchupAugmentRows(DATA.playerGame.filter(r=>r.Opponent===def && r.Position===pos && keep(r)), pos).map(r => r.Team === off ? {...r, _h2h: true} : r);
 
     $('#mu-off-title').textContent = `Offensive Stats for ${teamName(off)} ${pos}s${startersOnly ? ' (starters only)' : ''}`;
     $('#mu-def-title').textContent = `${pos}s Played Against ${teamName(def)}${startersOnly ? ' (starters only)' : ''}`;
@@ -10094,6 +10099,122 @@ function dlStripHtml(team){
   return `<div class="dl-strip">${Object.keys(DL_POS).map(p => { const rk = L.rank[p + '|' + team], av = L.avg[p + '|' + team]; if(!rk) return ''; const tone = rk.r <= 10 ? 'var(--red)' : rk.r > rk.n - 10 ? 'var(--mint)' : 'var(--chalk)';
     return `<div class="dl-sc"><small>${DL_POS[p].title}</small><b>${fmt(av, 0)}</b><span>${DL_POS[p].unit} a game</span><em style="color:${tone}">${rk.r <= 10 ? 'tough' : rk.r > rk.n - 10 ? 'soft' : 'middle'} &middot; #${rk.r} fewest allowed</em></div>`; }).join('')}</div>`;
 }
+// ---- Defense trends: what a defense keeps giving up, as streaks ----
+// For every game, the opposing offense's lead back (most carries), lead WR and TE (most targets) and QB (most attempts) are checked
+// against a few simple rules. A streak is the number of most recent games, in a row, where the rule was true.
+const DR_RULES = [
+  {id: 'rb_td',  pos: 'RB', short: 'lead back TD',     text: 'the starting running back scored a touchdown', test: g => g.rb && g.rb.td >= 1},
+  {id: 'rb_td2', pos: 'RB', short: 'lead back 2+ TD',  text: 'the starting running back scored 2 or more touchdowns', test: g => g.rb && g.rb.td >= 2},
+  {id: 'rb_75',  pos: 'RB', short: 'lead back 75+ rush', text: 'the starting running back ran for 75+ yards', test: g => g.rb && g.rb.rush >= 75},
+  {id: 'rb_ypc', pos: 'RB', short: 'run game 4.8+ YPC', text: 'the running backs averaged 4.8+ yards a carry', test: g => g.rbAtt >= 12 && g.rbYds / g.rbAtt >= 4.8},
+  {id: 'wr_td',  pos: 'WR', short: 'WR TD',            text: 'a wide receiver caught a touchdown', test: g => g.wrTd >= 1},
+  {id: 'wr1_td', pos: 'WR', short: 'WR1 TD',           text: 'the top wide receiver scored a touchdown', test: g => g.wr && g.wr.td >= 1},
+  {id: 'wr_100', pos: 'WR', short: 'WR 100+ yards',    text: 'a wide receiver went over 100 yards', test: g => g.wrMax >= 100},
+  {id: 'te_td',  pos: 'TE', short: 'TE TD',            text: 'the starting tight end scored a touchdown', test: g => g.te && g.te.td >= 1},
+  {id: 'te_50',  pos: 'TE', short: 'TE 50+ yards',     text: 'the starting tight end had 50+ yards', test: g => g.te && g.te.rec >= 50},
+  {id: 'qb_250', pos: 'QB', short: 'QB 250+ pass',     text: 'the quarterback threw for 250+ yards', test: g => g.qb && g.qb.pass >= 250},
+  {id: 'qb_2td', pos: 'QB', short: 'QB 2+ pass TD',    text: 'the quarterback threw 2 or more touchdowns', test: g => g.qb && g.qb.ptd >= 2},
+];
+function drGames(){
+  if(drGames._src === DATA.playerGame) return drGames._v;
+  const by = {};
+  (DATA.playerGame || []).forEach(r => { const k = r.Opponent + '|' + r.Week; (by[k] = by[k] || {def: r.Opponent, week: num(r.Week), off: r.Team, rows: []}).rows.push(r); });
+  const top = (rows, pos, key) => rows.filter(r => r.Position === pos).sort((a, b) => num(b[key]) - num(a[key]))[0];
+  const out = {};
+  Object.values(by).forEach(g => {
+    const rb = top(g.rows, 'RB', 'Rush Attempts'), wr = top(g.rows, 'WR', 'Targets'), te = top(g.rows, 'TE', 'Targets'), qb = top(g.rows, 'QB', 'Pass Attempts');
+    const rbs = g.rows.filter(r => r.Position === 'RB'), wrs = g.rows.filter(r => r.Position === 'WR');
+    const o = {def: g.def, week: g.week, off: g.off,
+      rb: rb && num(rb['Rush Attempts']) >= 3 ? {name: rb.Player, td: num(rb['Rush TD']) + num(rb['Receiving TD']), rush: num(rb['Rush Yards'])} : null,
+      rbAtt: rbs.reduce((a, r) => a + num(r['Rush Attempts']), 0), rbYds: rbs.reduce((a, r) => a + num(r['Rush Yards']), 0),
+      wr: wr && num(wr.Targets) >= 3 ? {name: wr.Player, td: num(wr['Receiving TD']), rec: num(wr['Receiving Yards'])} : null,
+      wrTd: wrs.reduce((a, r) => a + num(r['Receiving TD']), 0), wrMax: Math.max(0, ...wrs.map(r => num(r['Receiving Yards']))),
+      te: te && num(te.Targets) >= 3 ? {name: te.Player, td: num(te['Receiving TD']), rec: num(te['Receiving Yards'])} : null,
+      qb: qb && num(qb['Pass Attempts']) >= 8 ? {name: qb.Player, pass: num(qb['Pass Yards']), ptd: num(qb['Pass TD'])} : null};
+    (out[g.def] = out[g.def] || []).push(o);
+  });
+  Object.values(out).forEach(l => l.sort((a, b) => a.week - b.week));
+  drGames._src = DATA.playerGame; drGames._v = out; return out;
+}
+function drWho(rule, g){
+  const p = rule.pos === 'RB' ? g.rb : rule.pos === 'WR' ? (rule.id === 'wr1_td' ? g.wr : null) : rule.pos === 'TE' ? g.te : g.qb;
+  if(p) return p.name;
+  if(rule.id === 'wr_td' || rule.id === 'wr_100'){ const r = (DATA.playerGame || []).filter(x => x.Opponent === g.def && num(x.Week) === g.week && x.Position === 'WR').sort((a, b) => num(b['Receiving Yards']) - num(a['Receiving Yards']))[0]; return r ? r.Player : ''; }
+  return g.off;
+}
+function drStreaks(){
+  const G = drGames(), res = [];
+  Object.keys(G).forEach(def => {
+    const gs = G[def];
+    DR_RULES.forEach(rule => {
+      let streak = 0;
+      for(let i = gs.length - 1; i >= 0; i--){ if(rule.test(gs[i])) streak++; else break; }
+      const last4 = gs.slice(-4), hits4 = last4.filter(g => rule.test(g)).length;
+      const n = last4.length;
+      if(streak >= 2 || (hits4 >= 3 && n >= 4)){
+        const used = streak >= 2 ? gs.slice(-streak) : last4.filter(g => rule.test(g));
+        res.push({def, rule, streak, hits4, n, names: [...new Set(used.map(g => drWho(rule, g)).filter(Boolean))], games: used, total: gs.length, seasonHits: gs.filter(g => rule.test(g)).length});
+      }
+    });
+  });
+  return res;
+}
+// Who on the next opponent's side is most likely to be the one who cashes it in: the lead player at that spot over the last 4 games.
+function drLead(team, pos){
+  const key = pos === 'RB' ? 'Rush Attempts' : pos === 'QB' ? 'Pass Attempts' : 'Targets';
+  const weeks = [...new Set((DATA.playerGame || []).filter(r => r.Team === team).map(r => num(r.Week)))].sort((a, b) => a - b).slice(-4);
+  const by = {};
+  (DATA.playerGame || []).filter(r => r.Team === team && r.Position === pos && weeks.includes(num(r.Week))).forEach(r => {
+    const o = by[r.Player] = by[r.Player] || {name: r.Player, use: 0, td: 0, g: 0};
+    o.use += num(r[key]); o.g++; o.td += pos === 'QB' ? num(r['Pass TD']) : num(r['Rush TD']) + num(r['Receiving TD']);
+  });
+  const lead = Object.values(by).sort((a, b) => b.use - a.use)[0];
+  if(!lead) return null;
+  const per = lead.use / Math.max(1, weeks.length);
+  return `${lead.name} (${fmt(per, 0)} ${pos === 'RB' ? 'carries' : pos === 'QB' ? 'attempts' : 'targets'} a game, ${lead.td} TD in the last ${weeks.length})`;
+}
+function drNextOpp(def){
+  const g = scGames().find(x => x.away === def || x.home === def);
+  return g ? {opp: g.away === def ? g.home : g.away, where: g.away === def ? 'at' : 'vs', day: g.win && g.win.day || ''} : null;
+}
+const drState = {pos: 'ALL', slate: true, more: false};
+function drItemHtml(s){
+  const nx = drNextOpp(s.def);
+  const lead = nx ? drLead(nx.opp, s.rule.pos) : null;
+  const big = s.streak >= 2 ? `${s.streak}<small>straight</small>` : `${s.hits4}<small>of last ${s.n}</small>`;
+  const who = s.names.length ? ` (${s.names.slice(0, 4).join(', ')})` : '';
+  const phrase = s.streak >= 2 ? `have now allowed ${s.streak} games in a row in which ${s.rule.text}` : `have allowed it in ${s.hits4} of their last ${s.n} games: ${s.rule.text}`;
+  const warm = s.streak >= 4 || s.hits4 === 4;
+  return `<div class="dr-item ${warm ? 'hot' : ''}"><div class="dr-big">${big}</div>
+    <div class="dr-main"><div class="dr-h"><b>${teamName(s.def)}</b> <span class="dr-tag">${s.rule.short}</span></div>
+      <div class="dr-t">${teamName(s.def)} ${phrase}${who}. This season: ${s.seasonHits} of ${s.total} games.</div>
+      ${nx ? `<div class="dr-next">Next: ${nx.where} ${teamName(nx.opp)}${nx.day ? ' &middot; ' + nx.day : ''}${lead ? ` &middot; the man for the job: <b>${lead}</b>` : ''}</div>` : ''}</div></div>`;
+}
+function drTrendsHtml(){
+  let list = drStreaks();
+  const slateTeams = new Set(); scGames().forEach(g => { slateTeams.add(g.away); slateTeams.add(g.home); });
+  const slateOn = drState.slate && slateTeams.size;
+  if(slateOn) list = list.filter(s => { const nx = drNextOpp(s.def); return !!nx; });
+  if(drState.pos !== 'ALL') list = list.filter(s => s.rule.pos === drState.pos);
+  list.sort((a, b) => (b.streak * 10 + b.hits4) - (a.streak * 10 + a.hits4) || b.seasonHits - a.seasonHits);
+  const pills = ['ALL', 'RB', 'WR', 'TE', 'QB'].map(p => `<span class="pill ${drState.pos === p ? 'active' : ''}" data-p="${p}">${p === 'ALL' ? 'All' : p}</span>`).join('');
+  const shown = drState.more ? list : list.slice(0, 12);
+  const body = list.length ? shown.map(drItemHtml).join('') + (list.length > 12 ? `<div style="grid-column:1/-1;text-align:center;"><span class="pill" id="dr-more">${drState.more ? 'Show fewer' : 'Show all ' + list.length + ' streaks'}</span></div>` : '') : '<div class="empty">No streaks of 2 or more games match this filter.</div>';
+  return `<div class="panel"><div class="panel-title">What defenses keep giving up</div>
+    <div class="panel-note">Streaks over the most recent games: the lead back (most carries), lead receivers and tight end (most targets) and the quarterback on each opposing offense are checked against simple rules. A defense that has allowed the same thing 2, 3, 4 games running is a likely candidate to allow it again. Each card shows who is next on the schedule and the player most likely to cash it in.</div>
+    <div class="controls"><div class="pill-group" id="dr-pos">${pills}</div><div class="pill-group"><span class="pill ${drState.slate ? 'active' : ''}" id="dr-slate">This week's games only</span></div></div>
+    <div class="dr-list">${body}</div></div>`;
+}
+function drMount(){
+  const el = $('#dr-trends'); if(!el) return;
+  const draw = () => { el.innerHTML = drTrendsHtml(); };
+  el.addEventListener('click', e => {
+    const p = e.target.closest('#dr-pos .pill'); if(p){ drState.pos = p.dataset.p; draw(); return; }
+    if(e.target.closest('#dr-slate')){ drState.slate = !drState.slate; draw(); return; }
+    if(e.target.closest('#dr-more')){ drState.more = !drState.more; draw(); }
+  });
+  draw();
+}
 function scSlateAngles(games){
   const items = [];
   games.forEach(g => [[g.away, g.home], [g.home, g.away]].forEach(([off, def]) => scSpots(def).soft.forEach(s => items.push({off, def, s, g}))));
@@ -10376,7 +10497,7 @@ function stBlockHtml(T, D, rows){
 
 function renderScout(){
   scState.view = 'league';
-  return `<div class="panel" style="padding-bottom:6px;"><div class="panel-title">Defense Report</div>
+  return `<div id="dr-trends"></div><div class="panel" style="padding-bottom:6px;"><div class="panel-title">Defense Report</div>
     <div class="panel-note">What every defense gives up and takes away, in plain words, ranked across the league. Rank 1 = softest. Early in the season these are about 5-7 games, so each note shows its sample and flags the thin ones. For one game at a time, use Games &gt; Game Plan.</div></div>
     <div id="sc-body"></div>`;
 }
@@ -10483,6 +10604,7 @@ function scDrawBody(){
       <ul class="sc-ul">${angles.map(a => `<li class="sc-soft sc-jump" data-gid="${a.g.gid}" style="cursor:pointer;"><b>${a.off} vs ${a.def}:</b> ${a.def} ${a.s.m.soft} &mdash; ${fmt(a.s.e.val, a.s.m.dp)} ${a.s.m.unit}/g, #${a.s.e.rank} of ${a.s.e.of}${a.s.e.thin ? ' <span class="sc-thin">small sample</span>' : ''}</li>`).join('')}</ul></div>`;
 }
 function mountScout(){
+  drMount();
   const body = $('#sc-body');
   body.addEventListener('click', e => {
     const wk = e.target.closest('#sc-weeks .pill'); if(wk){ scState.planWeek = wk.dataset.w; scDrawBody(); return; }
