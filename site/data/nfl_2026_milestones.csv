@@ -316,6 +316,7 @@ Kalif Raymond,CHI,WR,Receptions,228,250,22
 Mecole Hardman Jr.,IND,WR,Receptions,178,200,22
 Ladd McConkey,LAC,WR,Receptions,178,200,22
 Brian Robinson Jr.,ATL,RB,Receptions,78,100,22
+Lil'Jordan Humphrey,DEN,WR,Receptions,78,100,22
 Johnny Mundt,PHI,TE,Receptions,78,100,22
 Mitchell Trubisky,TEN,QB,Pass TD,78,100,22
 Dawson Knox,BUF,TE,Receiving TD,28,50,22
@@ -445,8 +446,8 @@ Cedric Tillman,NO,WR,Receptions,71,100,29
 Mason Taylor,NYJ,TE,Receptions,71,100,29
 Ben Skowronek,PIT,WR,Receptions,71,100,29
 Tyler Allgeier,ARI,RB,Rush TD,21,50,29
-Brian Robinson Jr.,ATL,RB,Rush TD,21,50,29
 Daniel Jones,ATL,QB,Rush TD,21,50,29
+Brian Robinson Jr.,ATL,RB,Rush TD,21,50,29
 Marquez Valdes-Scantling,DAL,WR,Receiving TD,21,50,29
 Foster Moreau,HOU,TE,Receiving TD,21,50,29
 Chris Olave,NO,WR,Receiving TD,21,50,29
@@ -596,8 +597,8 @@ John FitzPatrick,KC,TE,Receptions,14,50,36
 Tre Tucker,LV,WR,Receiving TD,14,50,36
 Colby Parkinson,LAR,TE,Receiving TD,14,50,36
 Spencer Rattler,NO,QB,Pass TD,14,50,36
-Britain Covey,PHI,WR,Receptions,14,50,36
 Tank Bigsby,PHI,RB,Receptions,14,50,36
+Britain Covey,PHI,WR,Receptions,14,50,36
 Jaylen Warren,PIT,RB,Rush TD,14,50,36
 Sam Darnold,SEA,QB,Rush TD,14,50,36
 Velus Jones Jr.,SEA,RB,Receptions,14,50,36
@@ -758,14 +759,13 @@ Xavier Worthy,KC,WR,Receiving TD,9,50,41
 Justin Watson,KC,WR,Receiving TD,9,50,41
 Ashton Jeanty,LV,RB,Receiving TD,9,50,41
 Omarion Hampton,LAC,RB,Rush TD,9,50,41
-Theo Wease Jr.,LAC,WR,Receptions,9,50,41
 Kyren Williams,LAR,RB,Receiving TD,9,50,41
 Ben Yurosek,MIN,TE,Receptions,9,50,41
 Drake Maye,NE,QB,Rush TD,9,50,41
 Bryce Lance,NO,WR,Receptions,9,50,41
 Cam Skattebo,NYG,RB,Rush TD,9,50,41
-Jaxson Dart,NYG,QB,Rush TD,9,50,41
 Tyrone Tracy Jr.,NYG,RB,Rush TD,9,50,41
+Jaxson Dart,NYG,QB,Rush TD,9,50,41
 Elijah Moore,PHI,WR,Receiving TD,9,50,41
 Jacob Cowing,SF,WR,Receptions,9,50,41
 Emeka Egbuka,TB,WR,Receiving TD,9,50,41
@@ -785,10 +785,11 @@ Troy Franklin,DEN,WR,Receiving TD,8,50,42
 RJ Harvey,DEN,RB,Rush TD,8,50,42
 Marvin Mims Jr.,DEN,WR,Receiving TD,8,50,42
 Jarrett Stidham,DEN,QB,Pass TD,8,50,42
+Lil'Jordan Humphrey,DEN,WR,Receiving TD,8,50,42
 Joshua Dobbs,DET,QB,Rush TD,8,50,42
 Isaac TeSlaa,DET,WR,Receiving TD,8,50,42
-Marlin Klein,HOU,TE,Receptions,8,50,42
 Jawhar Jordan,HOU,RB,Receptions,8,50,42
+Marlin Klein,HOU,TE,Receptions,8,50,42
 Brenton Strange,JAX,TE,Receiving TD,8,50,42
 CJ Donaldson,NO,RB,Receptions,8,50,42
 Calvin Austin III,NYG,WR,Receiving TD,8,50,42
@@ -986,6 +987,7 @@ Parker Washington,JAX,WR,Receptions,150,200,50
 Harrison Bryant,IND,TE,Receptions,100,150,50
 Hunter Henry,NE,TE,Receiving TD,50,100,50
 Carnell Tate,TEN,WR,Receptions,50,100,50
+Lil'Jordan Humphrey,DEN,WR,Receiving Yards,949,1000,51
 Bhayshul Tuten,JAX,RB,Rush Yards,949,1000,51
 Tyjae Spears,TEN,RB,Receiving Yards,948,1000,52
 Rachaad White,WSH,RB,Rush Yards,2943,3000,57
@@ -1538,7 +1540,6 @@ Braelon Allen,NYJ,RB,Rush Yards,1177,2000,823
 Mitchell Tinsley,CIN,WR,Receiving Yards,176,1000,824
 Marvin Mims Jr.,DEN,WR,Rush Yards,176,1000,824
 Brashard Smith,KC,RB,Receiving Yards,176,1000,824
-Theo Wease Jr.,LAC,WR,Receiving Yards,176,1000,824
 Mason Tipton,NO,WR,Receiving Yards,175,1000,825
 Kendrick Bourne,ARI,WR,Rush Yards,174,1000,826
 Tai Felton,MIN,WR,Receiving Yards,174,1000,826
@@ -1890,7 +1891,6 @@ Nick Muse,ATL,TE,Receiving Yards,24,1000,976
 Xavier Legette,CAR,WR,Rush Yards,24,1000,976
 Jordan Whittington,LAR,WR,Rush Yards,24,1000,976
 Lan Larison,NE,RB,Receiving Yards,24,1000,976
-Greg Desrosiers Jr.,NYG,RB,Rush Yards,24,1000,976
 Adonai Mitchell,NYJ,WR,Pass Yards,24,1000,976
 Deebo Samuel Sr.,SF,WR,Pass Yards,24,1000,976
 AJ Barner,SEA,TE,Rush Yards,24,1000,976
@@ -1939,8 +1939,8 @@ Tim Patrick,NYJ,WR,Rush Yards,17,1000,983
 Baker Mayfield,TB,QB,Receiving Yards,17,1000,983
 Kenny Gainwell,TB,RB,Pass Yards,17,1000,983
 Zachariah Branch,ATL,WR,Rush Yards,16,1000,984
-Jack Strand,ATL,QB,Rush Yards,16,1000,984
 Daniel Jones,ATL,QB,Receiving Yards,16,1000,984
+Jack Strand,ATL,QB,Rush Yards,16,1000,984
 Joe Fagnano,BAL,QB,Rush Yards,16,1000,984
 Joshua Palmer,BUF,WR,Rush Yards,16,1000,984
 Pat Bryant,DEN,WR,Rush Yards,16,1000,984
