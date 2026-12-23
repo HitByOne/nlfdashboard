@@ -431,8 +431,8 @@ Quintin Morris,JAX,TE,Receptions,22,50,28
 De'Von Achane,MIA,RB,Rush TD,22,50,28
 Kirk Cousins,MIN,QB,Rush TD,22,50,28
 Aaron Jones Sr.,MIN,RB,Receiving TD,22,50,28
-Darius Slayton,MIN,WR,Receiving TD,22,50,28
 Cody White,MIN,WR,Receptions,22,50,28
+Darius Slayton,MIN,WR,Receiving TD,22,50,28
 Noah Fant,NO,TE,Receiving TD,22,50,28
 Garrett Wilson,NYJ,WR,Receiving TD,22,50,28
 Deebo Samuel Sr.,SF,WR,Rush TD,22,50,28
@@ -552,7 +552,6 @@ Michael Wilson,ARI,WR,Receiving TD,16,50,34
 Kenny Pickett,CAR,QB,Pass TD,16,50,34
 Raheim Sanders,CLE,RB,Receptions,16,50,34
 Marvin Harrison Jr.,HOU,WR,Receiving TD,16,50,34
-Eric Gray,IND,RB,Receptions,16,50,34
 Mecole Hardman Jr.,IND,WR,Receiving TD,16,50,34
 LeQuint Allen Jr.,JAX,RB,Receptions,16,50,34
 Parker Washington,JAX,WR,Receiving TD,16,50,34
@@ -645,8 +644,8 @@ Jordan Love,GB,QB,Pass TD,112,150,38
 Mike Evans,SF,WR,Receiving TD,112,150,38
 Ja'Tavion Sanders,CAR,TE,Receptions,62,100,38
 Ja'Marr Chase,CIN,WR,Receiving TD,62,100,38
-Teagan Quitoriano,ARI,TE,Receptions,12,50,38
 James Conner,ARI,RB,Receiving TD,12,50,38
+Teagan Quitoriano,ARI,TE,Receptions,12,50,38
 Phillip Dorsett II,ARI,WR,Receiving TD,12,50,38
 Keon Coleman,BUF,WR,Receiving TD,12,50,38
 Dalton Kincaid,BUF,TE,Receiving TD,12,50,38
@@ -828,6 +827,7 @@ Jerome Ford,ARI,RB,Rush TD,7,50,43
 Xavier Weaver,ARI,WR,Receptions,7,50,43
 Chris Blair,ATL,WR,Receptions,7,50,43
 Dylan Drummond,ATL,WR,Receptions,7,50,43
+Gage Larvadain,BAL,WR,Receptions,7,50,43
 Chuba Hubbard,CAR,RB,Receiving TD,7,50,43
 Xavier Legette,CAR,WR,Receiving TD,7,50,43
 Casey Washington,CAR,WR,Receptions,7,50,43
@@ -893,7 +893,6 @@ Devin Singletary,NYG,RB,Receiving TD,6,50,44
 Braxton Berrios,NYG,WR,Receiving TD,6,50,44
 Kene Nwangwu,NYJ,RB,Receptions,6,50,44
 Rico Dowdle,PIT,RB,Receiving TD,6,50,44
-Sincere McCormick,SF,RB,Receptions,6,50,44
 Tory Horton,SEA,WR,Receiving TD,6,50,44
 Tez Johnson,TB,WR,Receiving TD,6,50,44
 Jeremy McNichols,WSH,RB,Rush TD,6,50,44
@@ -1541,7 +1540,6 @@ Athan Kaliakmanis,WSH,QB,Pass Yards,186,1000,814
 De'Von Achane,MIA,RB,Rush Yards,3184,4000,816
 Malik Washington,MIA,WR,Rush Yards,184,1000,816
 Carson Steele,PHI,RB,Rush Yards,183,1000,817
-Sincere McCormick,SF,RB,Rush Yards,183,1000,817
 Zachariah Branch,ATL,WR,Receiving Yards,181,1000,819
 Mitchell Trubisky,TEN,QB,Rush Yards,1180,2000,820
 Tai Felton,MIN,WR,Receiving Yards,180,1000,820
@@ -1680,7 +1678,6 @@ Terrell Jennings,NE,RB,Rush Yards,106,1000,894
 Devin Singletary,NYG,RB,Rush Yards,5105,6000,895
 Jack Endries,CIN,TE,Receiving Yards,105,1000,895
 Jonathon Brooks,CAR,RB,Receiving Yards,104,1000,896
-Eric Gray,IND,RB,Receiving Yards,104,1000,896
 Chris Godwin Jr.,TB,WR,Rush Yards,104,1000,896
 Bauer Sharp,TB,TE,Receiving Yards,104,1000,896
 Devin Neal,WSH,RB,Receiving Yards,104,1000,896
@@ -1738,7 +1735,6 @@ British Brooks,HOU,RB,Rush Yards,80,1000,920
 DeMario Douglas,NE,WR,Rush Yards,80,1000,920
 Rasheen Ali,BAL,RB,Rush Yards,79,1000,921
 Malik Davis,DAL,RB,Receiving Yards,79,1000,921
-Eric Gray,IND,RB,Rush Yards,79,1000,921
 Chris Moore,BAL,WR,Rush Yards,78,1000,922
 Israel Abanikanda,DAL,RB,Rush Yards,78,1000,922
 Bryce Lance,NO,WR,Receiving Yards,78,1000,922
@@ -1749,6 +1745,7 @@ Terry McLaurin,WSH,WR,Rush Yards,73,1000,927
 Andrew Armstrong,KC,WR,Receiving Yards,72,1000,928
 Jalen Royals,KC,WR,Receiving Yards,72,1000,928
 Tutu Atwell,LAR,WR,Rush Yards,72,1000,928
+Gage Larvadain,BAL,WR,Receiving Yards,71,1000,929
 Nikko Remigio,HOU,WR,Receiving Yards,71,1000,929
 Gunner Olszewski,NYG,WR,Rush Yards,71,1000,929
 Evan Hull,ARI,RB,Rush Yards,70,1000,930
@@ -1881,7 +1878,6 @@ Carson Steele,PHI,RB,Receiving Yards,30,1000,970
 Zay Jones,ARI,WR,Pass Yards,29,1000,971
 Isaiah Bond,CLE,WR,Rush Yards,29,1000,971
 Demarcus Robinson,SF,WR,Rush Yards,29,1000,971
-Sincere McCormick,SF,RB,Receiving Yards,29,1000,971
 Chimere Dike,TEN,WR,Rush Yards,29,1000,971
 Mitchell Trubisky,TEN,QB,Pass Yards,13028,14000,972
 Tee Higgins,CIN,WR,Rush Yards,28,1000,972
