@@ -5,6 +5,9 @@ on:
     # 11:00 UTC daily -- adjust to whenever you want the refresh to run.
     # cron is UTC regardless of your local timezone.
     - cron: '0 11 * * *'
+    # Game-day price refresh: Sunday 9am Central, and Sunday, Monday, Thursday and Saturday 4pm Central (an hour later in summer time).
+    - cron: '0 15 * * 0'
+    - cron: '0 22 * * 0,1,4,6'
   workflow_dispatch: {}  # lets you trigger it manually from the Actions tab
 
 permissions:
@@ -36,6 +39,9 @@ jobs:
         continue-on-error: true
         env:
           # Settings -> Secrets and variables -> Actions -> New repository secret: RAPIDAPI_KEY (your RapidAPI key)
+          # Main source. Same key as the NBA app, added to THIS repo as a secret named SPORTSGAMEODDS_KEY.
+          SPORTSGAMEODDS_KEY: ${{ secrets.SPORTSGAMEODDS_KEY }}
+          # Backup source, used only if the one above fails.
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
           # A manual run from the Actions tab always fetches prices, even on a non-game day.
