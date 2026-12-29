@@ -1,2 +1,2 @@
 ran_at,outcome,detail,games,rows,calls
-2026-11-03 05:16 UTC,api error,"HTTP 403 on /sports: {""message"":""You are not subscribed to this API.""}. 401/403: the key was rejected (check it is the RapidAPI key for this API and that you are subscribed). 429: request limit used up.",,,1
+2026-12-29 01:20 UTC,ok,"SportsGameOdds: 3175 prices from 2 books, 16 games. Used 18 of 2500 this month. Not used: extraPoints_kicksMade; fantasyScore; fieldGoals_made; firstTouchdown; kicking_totalPoints; lastTouchdown; passing_attempts; passing_completions.",16,3175,2
